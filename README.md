@@ -1,36 +1,91 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# 動画配信プラットフォーム
 
-## Getting Started
+Udemyクロン形式の動画配信プラットフォームです。講師が配信する動画を学生が閲覧できるシステムです。
 
-First, run the development server:
+## 機能
+
+- 📚 コース一覧表示
+- 📖 コース詳細ページ
+- 🎥 YouTube動画埋め込み再生
+- 📑 セクション管理（アコーディオン）
+- ▶️ 動画連続再生機能
+- 📱 レスポンシブデザイン対応
+
+## 技術スタック
+
+- **フレームワーク**: Next.js 16.1.1
+- **UIライブラリ**: React 19.2.3
+- **スタイリング**: Tailwind CSS 4
+- **言語**: TypeScript 5
+- **動画配信**: YouTube Embed API
+
+## セットアップ
+
+### 必要な環境
+
+- Node.js 18以上
+- npm
+
+### インストール
+
+```bash
+npm install
+```
+
+### 開発サーバーの起動
 
 ```bash
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+ブラウザで [http://localhost:3000](http://localhost:3000) を開いてください。
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+### ビルド
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+```bash
+npm run build
+```
 
-## Learn More
+### 本番環境での起動
 
-To learn more about Next.js, take a look at the following resources:
+```bash
+npm start
+```
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+## プロジェクト構造
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+```
+movie-platform/
+├── app/                    # Next.js App Router
+│   ├── courses/           # コース関連ページ
+│   ├── layout.tsx         # ルートレイアウト
+│   └── page.tsx           # トップページ
+├── components/            # Reactコンポーネント
+│   ├── course/           # コース関連コンポーネント
+│   ├── layout/           # レイアウトコンポーネント
+│   └── ui/               # UIコンポーネント
+├── lib/                   # ユーティリティ関数
+│   ├── data/             # データアクセス層
+│   └── utils/            # ユーティリティ関数
+├── types/                 # TypeScript型定義
+└── docs/                  # ドキュメント
+```
 
-## Deploy on Vercel
+## デプロイ
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+### Vercel
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+[![Deploy with Vercel](https://vercel.com/button)](https://vercel.com/new/clone?repository-url=https://github.com/siowater/movie-stream-platform-1228)
+
+1. GitHubリポジトリをVercelにインポート
+2. 自動的にビルドとデプロイが実行されます
+
+### 手動デプロイ
+
+```bash
+vercel
+```
+
+## ライセンス
+
+MIT
