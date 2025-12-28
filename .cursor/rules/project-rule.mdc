@@ -1,0 +1,225 @@
+---
+alwaysApply: true
+---
+
+# プロジェクトルール
+
+## 1. 実装前のドキュメント確認
+
+**必須**: 実装を始める前に、必ず`docs`ディレクトリ配下のドキュメントを確認してください。
+
+### 確認すべきドキュメント
+- `requirements.md` - 要件定義を確認
+- `progress.md` - 進捗状況とタスクを確認
+- `tech-stack.md` - 使用する技術スタックを確認
+- `glossary.md` - 用語の定義を確認
+- `domain-definitions.md` - ドメイン定義とエンティティを確認
+- `features.md` - 画面一覧、処理一覧、API一覧を確認
+- `database.md` - データ構造とテーブル設計を確認
+
+## 2. Next.js 16.0.3 ベストプラクティス（キャッシュコンポーネント無効）
+
+### App Routerの使用
+- **App Routerを必ず使用**: Pages Routerではなく、App Router（`app`ディレクトリ）を使用する
+- **ファイルベースルーティング**: `app`ディレクトリ内のファイル構造でルーティングを定義
+
+### Server ComponentsとClient Componentsの使い分け
+
+#### Server Components（デフォルト）
+- **デフォルトでServer Componentsを使用**: 特に指定がない限り、すべてのコンポーネントはServer Components
+- **データフェッチング**: Server Componentsで直接データをフェッチ（`fetch`、データベースクエリなど）
+- **使用例**: 
+  - 静的コンテンツの表示
+  - データベースからのデータ取得
+  - APIからのデータ取得
+  - 認証情報の取得
+
+#### Client Components（`"use client"`が必要な場合）
+- **インタラクティブな機能**: ユーザーインタラクション（クリック、入力など）が必要な場合のみ使用
+- **ブラウザAPI**: `useState`、`useEffect`、イベントハンドラーなどが必要な場合
+- **使用例**:
+  - フォーム入力
+  - アニメーション
+  - YouTube埋め込み動画プレーヤー
+  - 状態管理が必要なUI
+
+```typescript
+// Server Component（デフォルト）
+export default function CourseList() {
+  const courses = await getCourses();
+  return <div>...</div>;
+}
+
+// Client Component（必要時のみ）
+'use client';
+export default function VideoPlayer() {
+  const [isPlaying, setIsPlaying] = useState(false);
+  return <div>...</div>;
+}
+```
+
+### データフェッチング
+
+#### Server Componentsでのデータフェッチング
+- **`async/await`を使用**: Server Componentsでは`async`関数として定義可能
+- **`fetch`の自動キャッシュ**: Next.jsが自動的にリクエストをキャッシュ（必要に応じて`cache: 'no-store'`で無効化）
+- **エラーハンドリング**: `try-catch`または`error.tsx`を使用
+
+```typescript
+// Server Componentでのデータフェッチング
+export default async function CoursePage({ params }: { params: { id: string } }) {
+  const course = await getCourseById(params.id);
+  return <div>{course.title}</div>;
+}
+```
+
+#### データフェッチング関数の配置
+- **データアクセス層**: `lib`または`data`ディレクトリにデータフェッチング関数を配置
+- **型安全性**: TypeScriptの型定義を必ず使用
+
+### ルーティング
+
+#### 動的ルーティング
+- **動的セグメント**: `[id]`形式で動的ルーティングを定義
+- **パラメータの取得**: Server Componentsでは`params`プロップから取得（`async`関数として定義）
+
+```typescript
+// app/courses/[id]/page.tsx
+export default async function CoursePage({ 
+  params 
+}: { 
+  params: Promise<{ id: string }> 
+}) {
+  const { id } = await params;
+  const course = await getCourseById(id);
+  return <div>...</div>;
+}
+```
+
+#### ルートグループ
+- **組織化**: `(group)`形式でルートをグループ化（URLには影響しない）
+
+### レイアウトとテンプレート
+
+#### `layout.tsx`
+- **共有レイアウト**: 複数のページで共有するレイアウトを定義
+- **ネスト可能**: レイアウトはネストできる
+
+#### `template.tsx`
+- **再レンダリング**: ページ遷移時に再レンダリングが必要な場合に使用（通常は`layout.tsx`で十分）
+
+### エラーハンドリング
+
+#### `error.tsx`
+- **エラーバウンダリ**: エラーが発生した際のUIを定義
+- **Client Componentとして動作**: `error.tsx`は自動的にClient Componentになる
+
+#### `not-found.tsx`
+- **404ページ**: リソースが見つからない場合のUIを定義
+
+### ローディング状態
+
+#### `loading.tsx`
+- **ローディングUI**: データフェッチ中に表示するUIを定義
+- **自動的に適用**: Next.jsが自動的にローディング状態を管理
+
+### メタデータ
+
+#### `metadata`オブジェクト
+- **SEO最適化**: ページのメタデータを定義
+- **静的メタデータ**: `export const metadata`で定義
+- **動的メタデータ**: `generateMetadata`関数で定義
+
+```typescript
+export async function generateMetadata({ params }: { params: Promise<{ id: string }> }) {
+  const { id } = await params;
+  const course = await getCourseById(id);
+  return {
+    title: course.title,
+    description: course.description,
+  };
+}
+```
+
+### パフォーマンス最適化
+
+#### 画像最適化
+- **`next/image`を使用**: `<Image>`コンポーネントで画像を最適化
+- **自動最適化**: Next.jsが自動的に画像を最適化
+
+#### フォント最適化
+- **`next/font`を使用**: フォントを最適化して読み込む
+
+#### コード分割
+- **自動コード分割**: Next.jsが自動的にコードを分割
+- **動的インポート**: `dynamic`を使用してコンポーネントを動的にインポート
+
+```typescript
+import dynamic from 'next/dynamic';
+
+const VideoPlayer = dynamic(() => import('@/components/VideoPlayer'), {
+  loading: () => <p>読み込み中...</p>,
+});
+```
+
+### 型安全性
+
+#### TypeScriptの使用
+- **厳格な型チェック**: TypeScriptの型を必ず定義
+- **型定義ファイル**: `types`ディレクトリに型定義を配置
+
+### スタイリング
+
+#### Tailwind CSS
+- **ユーティリティファースト**: Tailwind CSSのユーティリティクラスを使用
+- **レスポンシブデザイン**: モバイルファーストでデザイン
+
+### 禁止事項（キャッシュコンポーネント無効の場合）
+
+- **`use cache`ディレクティブを使用しない**: キャッシュコンポーネント機能は使用しない
+- **`cache()`関数の使用を避ける**: 明示的なキャッシュ関数は使用しない
+
+### 開発時の注意事項
+
+- **開発サーバー**: `npm run dev`で開発サーバーを起動
+- **ホットリロード**: ファイルを保存すると自動的にリロード
+- **ビルド確認**: `npm run build`でビルドエラーを確認
+
+## 3. コーディング規約
+
+### ファイル命名規則
+- **コンポーネント**: PascalCase（例: `CourseCard.tsx`）
+- **ユーティリティ関数**: camelCase（例: `getCourseById.ts`）
+- **型定義**: PascalCase（例: `Course.ts`）
+
+### ディレクトリ構造
+```
+app/
+  (routes)/
+    courses/
+      [id]/
+        page.tsx
+        loading.tsx
+        error.tsx
+components/
+  ui/
+lib/
+  data/
+types/
+```
+
+### インポート順序
+1. React/Next.js関連
+2. サードパーティライブラリ
+3. 内部コンポーネント
+4. ユーティリティ関数
+5. 型定義
+6. スタイル
+
+## 4. 実装フロー
+
+1. **ドキュメント確認**: `docs`ディレクトリの関連ドキュメントを確認
+2. **設計**: コンポーネント構造とデータフローを設計
+3. **実装**: Server Components/Client Componentsを適切に使い分けて実装
+4. **テスト**: 動作確認とエラーハンドリングの確認
+5. **進捗更新**: `docs/progress.md`を更新
